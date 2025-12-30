@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>ZapCart - Place Order</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #def2f1;
+    }
+
+    header {
+      background-color: #3bb0aa;
+      color: white;
+      padding: 16px 30px;
+      font-size: 24px;
+      font-weight: bold;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 30px;
+    }
+
+    .product-info {
+      flex: 1;
+      background-color: #3bb0aa;
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-right: 20px;
+      max-width: 350px;
+    }
+
+    .product-info img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .order-form {
+      flex: 2;
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .order-form h2 {
+      margin-bottom: 20px;
+      color: #3bb0aa;
+    }
+
+    .order-form input, .order-form textarea {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    .order-form button {
+      background-color: #3bb0aa;
+      color: white;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .order-form button:hover {
+      background-color: #247f7a;
+    }
+
+    .status-message {
+      padding: 20px;
+      background-color: #f4f4f4;
+      margin-top: 20px;
+      text-align: center;
+      font-size: 18px;
+      color: #3bb0aa;
+    }
+  </style>
+</head>
+<body>
+
+<header>ZapCart - Place Your Order</header>
+
+<div class="container">
+  <!-- Left: Product Details -->
+  <div class="product-info" id="productDetails">
+    <h2>Product Details</h2>
+    <img id="productImage" src="" alt="Product">
+    <h3 id="productName"></h3>
+    <p id="productPrice"></p>
+  </div>
+
+  <!-- Right: Order Form -->
+  <div class="order-form">
+    <h2>Customer Details</h2>
+    <form id="orderForm">
+      <input type="text" name="username" placeholder="Your Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="tel" name="phone" placeholder="Phone Number" required>
+      <textarea name="address" placeholder="Shipping Address" required></textarea>
+      <input type="date" name="date" required>
+      <button type="submit">Place Order</button>
+    </form>
+
+    <!-- Status Message -->
+    <div class="status-message" id="statusMessage" style="display: none;"></div>
+  </div>
+</div>
+
+<script>
+  // Get product details from localStorage
+  const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));
+
+  if (selectedProduct) {
+    document.getElementById("productImage").src = selectedProduct.productImage;
+    document.getElementById("productName").textContent = selectedProduct.productName;
+    document.getElementById("productPrice").textContent = "Price: ₹" + selectedProduct.productPrice;
+  }
+
+  // Handle form submission
+  document.getElementById("orderForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+
+    const orderDetails = {
+      buyerName: formData.get("username"),
+      buyerEmail: formData.get("email"),
+      buyerPhone: formData.get("phone"),
+      buyerAddress: formData.get("address"),
+      orderDate: formData.get("date"),
+      productName: selectedProduct.productName,
+      productImage: selectedProduct.productImage,
+      productPrice: selectedProduct.productPrice
+    };
+
+    // Send order to backend with the proper headers
+    fetch("http://localhost:8080/api/orders/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(orderDetails),
+      credentials: "include" // Sends cookies (session information)
+    })
+    .then(res => res.json())
+    .then(data => {
+      console.log("Order stored:", data);
+      document.getElementById("statusMessage").style.display = "block";
+      document.getElementById("statusMessage").textContent = "Your order is now in the request/waiting list and is being processed.";
+      setTimeout(() => {
+        window.location.href = "adminPanel.html"; // optional redirect after a delay
+      }, 2000);
+    })
+    .catch(err => {
+      console.error("Error placing order:", err);
+      alert("Failed to place order.");
+    });
+  });
+</script>
+
+</body>
+</html>

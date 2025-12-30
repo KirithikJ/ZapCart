@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZapCart - Admin Panel</title>
+  <link rel="stylesheet" href="AddProduct.css" />
+</head>
+<body>
+  <header>
+    <h1>ZapCart Admin Panel</h1>
+    <nav>
+      <a href="OrderRequest.html">Orders</a>
+      <a href="adminLogin.html">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="add-product-form">
+      <h2>Add Product</h2>
+      <form id="productForm">
+        <input type="text" id="productName" placeholder="Product Name" required />
+        <input type="number" id="productPrice" placeholder="Product Price" required />
+        <input type="text" id="productImage" placeholder="Product Image URL" required />
+        <button type="submit">Add Product</button>
+      </form>
+    </section>
+
+    <section>
+      <h3>Product Checklist</h3>
+      <div id="productChecklist"></div>
+    </section>
+  </main>
+
+  <script src="AddProduct.js"></script>
+</body>
+</html>
